@@ -25,9 +25,9 @@
        1. THEME TOKENS (Luxury Midnight, Champagne Gold & Warm Ivory)
        ===================================================================== */
         :root {
-            --bg-deep: #0b0812;
-            --bg-mid: #161024;
-            --bg-card-dark: rgba(18, 12, 32, 0.64);
+            --bg-deep: #030207;
+            --bg-mid: #080512;
+            --bg-card-dark: rgba(10, 7, 18, 0.86);
             --ivory: #fcf7ed;
             --ivory-2: #f4ead6;
             --ink: #2a1f16;
@@ -67,7 +67,7 @@
             background-color: var(--bg-deep);
         }
 
-        /* Fixed full-viewport midnight sky backdrop (avoids mobile background-attachment: fixed bugs) */
+        /* Fixed full-viewport deep midnight sky backdrop */
         body::before {
             content: "";
             position: fixed;
@@ -76,11 +76,9 @@
             pointer-events: none;
             transform: translateZ(0);
             background:
-                radial-gradient(960px 640px at 14% 12%, rgba(92, 58, 168, 0.24), transparent 62%),
-                radial-gradient(880px 620px at 86% 20%, rgba(229, 190, 103, 0.15), transparent 60%),
-                radial-gradient(840px 620px at 78% 82%, rgba(232, 153, 156, 0.12), transparent 62%),
-                radial-gradient(920px 680px at 24% 88%, rgba(44, 28, 92, 0.32), transparent 64%),
-                linear-gradient(160deg, #06040d 0%, var(--bg-deep) 45%, var(--bg-mid) 100%);
+                radial-gradient(760px 520px at 15% 15%, rgba(62, 40, 118, 0.08), transparent 65%),
+                radial-gradient(720px 520px at 85% 85%, rgba(34, 22, 68, 0.10), transparent 65%),
+                linear-gradient(165deg, #010104 0%, var(--bg-deep) 52%, var(--bg-mid) 100%);
         }
 
         button,
@@ -143,9 +141,7 @@
             padding: 9px 15px;
             border-radius: 999px;
             border: 1px solid var(--border-gold);
-            background: rgba(16, 11, 26, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(8, 6, 15, 0.88);
             color: var(--gold-1);
             font-size: 0.82rem;
             font-weight: 600;
@@ -206,7 +202,7 @@
             display: grid;
             place-items: center;
             padding: 24px;
-            background: radial-gradient(600px 420px at 50% 45%, rgba(229, 190, 103, 0.14), transparent 65%);
+            background: transparent;
             transition: opacity 0.85s ease, visibility 0.85s ease, transform 0.85s ease;
         }
 
@@ -1144,9 +1140,7 @@
             background: var(--bg-card-dark);
             border: 1px solid var(--border-gold);
             border-radius: var(--radius);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
             transition: transform 0.3s ease, border-color 0.3s ease;
         }
 
@@ -2810,72 +2804,21 @@
                 const gctx = off.getContext("2d");
                 gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                // Nebula clouds across the night sky
-                const nebulae = [
-                    { x: w * 0.2, y: h * 0.22, r: Math.max(w, h) * 0.45, c1: "rgba(118, 72, 198, 0.20)", c2: "rgba(110, 68, 184, 0)" },
-                    { x: w * 0.78, y: h * 0.26, r: Math.max(w, h) * 0.40, c1: "rgba(229, 190, 103, 0.14)", c2: "rgba(229, 190, 103, 0)" },
-                    { x: w * 0.52, y: h * 0.5, r: Math.max(w, h) * 0.50, c1: "rgba(158, 92, 162, 0.14)", c2: "rgba(148, 86, 152, 0)" },
-                    { x: w * 0.18, y: h * 0.82, r: Math.max(w, h) * 0.38, c1: "rgba(82, 62, 162, 0.20)", c2: "rgba(75, 58, 148, 0)" }
-                ];
-                nebulae.forEach((n) => {
-                    const g = gctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
-                    g.addColorStop(0, n.c1);
-                    g.addColorStop(1, n.c2);
-                    gctx.fillStyle = g;
-                    gctx.fillRect(0, 0, w, h);
-                });
-
-                // Diagonal Milky Way / spiral galaxy stardust band
+                // Crisp pinpoint faint deep-space background stars (no foggy dust/blur clouds)
                 gctx.save();
-                gctx.translate(w * 0.52, h * 0.44);
-                gctx.rotate(-0.42);
-                const bandLen = Math.hypot(w, h) * 0.8;
-                const bandGrad = gctx.createRadialGradient(0, 0, 10, 0, 0, bandLen * 0.55);
-                bandGrad.addColorStop(0, "rgba(255, 232, 178, 0.13)");
-                bandGrad.addColorStop(0.35, "rgba(168, 128, 224, 0.10)");
-                bandGrad.addColorStop(1, "rgba(16, 11, 26, 0)");
-                gctx.scale(1.6, 0.44);
-                gctx.fillStyle = bandGrad;
-                gctx.beginPath();
-                gctx.arc(0, 0, bandLen * 0.55, 0, Math.PI * 2);
-                gctx.fill();
-                gctx.restore();
-
-                // Galactic micro-star cluster specks
-                gctx.save();
-                gctx.translate(w * 0.52, h * 0.44);
-                gctx.rotate(-0.42);
-                const microCount = Math.min(360, Math.max(140, Math.floor((w * h) / 3800)));
-                for (let i = 0; i < microCount; i++) {
-                    const spreadX = (Math.random() + Math.random() - 1) * bandLen * 0.55;
-                    const spreadY = (Math.random() + Math.random() + Math.random() - 1.5) * (Math.min(w, h) * 0.18);
-                    const r = Math.random() * 1.2 + 0.35;
-                    const alpha = Math.random() * 0.48 + 0.12;
+                const deepStarCount = Math.min(220, Math.max(90, Math.floor((w * h) / 6000)));
+                for (let i = 0; i < deepStarCount; i++) {
+                    const sx = Math.random() * w;
+                    const sy = Math.random() * h;
+                    const r = Math.random() * 0.75 + 0.25;
+                    const alpha = Math.random() * 0.35 + 0.10;
                     gctx.beginPath();
-                    gctx.arc(spreadX, spreadY, r, 0, Math.PI * 2);
-                    gctx.fillStyle = i % 3 === 0
+                    gctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    gctx.fillStyle = i % 4 === 0
                         ? `rgba(255, 240, 194, ${alpha})`
-                        : i % 5 === 0
-                            ? `rgba(232, 153, 156, ${alpha * 0.85})`
-                            : `rgba(226, 220, 255, ${alpha})`;
+                        : `rgba(232, 236, 255, ${alpha})`;
                     gctx.fill();
                 }
-                gctx.restore();
-
-                // Distant spiral galaxy swirl in upper-right sky
-                gctx.save();
-                gctx.translate(w * 0.82, h * 0.16);
-                gctx.rotate(-0.48);
-                gctx.scale(1.9, 0.65);
-                const coreR = Math.max(24, Math.min(w, h) * 0.055);
-                const coreGrad = gctx.createRadialGradient(0, 0, 1, 0, 0, coreR * 2.1);
-                coreGrad.addColorStop(0, "rgba(255, 244, 214, 0.36)");
-                coreGrad.addColorStop(0.28, "rgba(218, 175, 242, 0.18)");
-                coreGrad.addColorStop(1, "rgba(20, 14, 34, 0)");
-                gctx.fillStyle = coreGrad;
-                gctx.beginPath();
-                gctx.arc(0, 0, coreR * 2.1, 0, Math.PI * 2);
-                gctx.fill();
                 gctx.restore();
 
                 galaxyLayer = off;
@@ -2885,13 +2828,13 @@
                 ctx.save();
                 ctx.translate(x, y);
 
-                // Soft glow behind ringed planetoid
-                const halo = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 3.1);
-                halo.addColorStop(0, "rgba(229, 190, 103, 0.18)");
+                // Crisp subtle glow behind ringed planetoid
+                const halo = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.9);
+                halo.addColorStop(0, "rgba(229, 190, 103, 0.09)");
                 halo.addColorStop(1, "rgba(229, 190, 103, 0)");
                 ctx.fillStyle = halo;
                 ctx.beginPath();
-                ctx.arc(0, 0, r * 3.1, 0, Math.PI * 2);
+                ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
                 ctx.fill();
 
                 const tilt = -0.35 + Math.sin(t * 0.0005) * 0.06;
@@ -2994,15 +2937,16 @@
                     depth: 0.5 + Math.random() * 0.5
                 }));
 
-                const dustCount = Math.min(75, Math.max(isMobile ? 44 : 32, Math.floor((w * h) / 14000)));
+                // Crisp pinpoint drifting gold starlight motes (no blurry halos)
+                const dustCount = Math.min(36, Math.max(isMobile ? 22 : 18, Math.floor((w * h) / 32000)));
                 dust = Array.from({ length: dustCount }, () => ({
                     x: Math.random() * w,
                     y: Math.random() * h,
-                    r: Math.random() * 2.1 + 0.85,
-                    vx: (Math.random() - 0.5) * 0.28,
-                    vy: -(Math.random() * 0.42 + 0.16),
+                    r: Math.random() * 0.65 + 0.55,
+                    vx: (Math.random() - 0.5) * 0.24,
+                    vy: -(Math.random() * 0.36 + 0.14),
                     phase: Math.random() * Math.PI * 2,
-                    a: Math.random() * 0.55 + 0.25
+                    a: Math.random() * 0.45 + 0.35
                 }));
             }
 
@@ -3061,26 +3005,15 @@
 
                 ctx.clearRect(0, 0, w, h);
 
-                // 1. Breathing Milky Way & Nebula Galaxy layer
+                // 1. Crisp deep-space background star layer (gentle drift, no hazy nebula wash)
                 if (galaxyLayer) {
                     const driftX = Math.sin(now * 0.00025) * 14 + camX * -6;
                     const driftY = Math.cos(now * 0.00021) * 10 + camY * -5;
-                    const breath = 1.08 + Math.sin(now * 0.0004) * 0.02;
+                    const breath = 1.08;
                     const gw = w * breath + 40;
                     const gh = h * breath + 40;
                     ctx.drawImage(galaxyLayer, (w - gw) / 2 + driftX, (h - gh) / 2 + driftY, gw, gh);
                 }
-
-                // Live subtle nebula aurora pulse (clearly visible drifting color glow on mobile)
-                const aurX = w * (0.5 + Math.sin(now * 0.00034) * 0.24);
-                const aurY = h * (0.36 + Math.cos(now * 0.00028) * 0.18);
-                const aurR = Math.max(w, h) * 0.42;
-                const aur = ctx.createRadialGradient(aurX, aurY, 0, aurX, aurY, aurR);
-                aur.addColorStop(0, "rgba(176, 118, 232, 0.11)");
-                aur.addColorStop(0.45, "rgba(229, 190, 103, 0.06)");
-                aur.addColorStop(1, "rgba(16, 11, 26, 0)");
-                ctx.fillStyle = aur;
-                ctx.fillRect(0, 0, w, h);
 
                 // 2. Twinkling & Drifting Parallax Stars
                 stars.forEach((s) => {
@@ -3115,20 +3048,19 @@
                     const my = (isMobile ? Math.max(46, h * 0.085) : h * 0.17) + floatY + camY * -9 - scrollShift * 0.35;
                     const mr = crescentSprite.radius;
 
-                    // Atmospheric moonbeam halo
-                    const halo = ctx.createRadialGradient(mx, my, mr * 0.25, mx, my, mr * 3.4);
-                    halo.addColorStop(0, "rgba(255, 240, 194, 0.24)");
-                    halo.addColorStop(0.45, "rgba(229, 190, 103, 0.10)");
+                    // Crisp subtle moonbeam rim glow
+                    const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 1.9);
+                    halo.addColorStop(0, "rgba(255, 240, 194, 0.12)");
                     halo.addColorStop(1, "rgba(229, 190, 103, 0)");
                     ctx.fillStyle = halo;
                     ctx.beginPath();
-                    ctx.arc(mx, my, mr * 3.4, 0, Math.PI * 2);
+                    ctx.arc(mx, my, mr * 1.9, 0, Math.PI * 2);
                     ctx.fill();
 
                     // Faint dark-side earthshine disc
                     ctx.beginPath();
                     ctx.arc(mx, my, mr * 0.98, 0, Math.PI * 2);
-                    ctx.fillStyle = "rgba(42, 30, 68, 0.36)";
+                    ctx.fillStyle = "rgba(18, 13, 30, 0.45)";
                     ctx.fill();
 
                     // Crescent moon sprite
@@ -3143,13 +3075,12 @@
                     const my = (isMobile ? Math.max(82, h * 0.14) : h * 0.31) + floatY + camY * -7 - scrollShift * 0.25;
                     const mr = pearlMoonSprite.radius;
 
-                    const halo = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 3.1);
-                    halo.addColorStop(0, "rgba(232, 153, 156, 0.20)");
-                    halo.addColorStop(0.5, "rgba(182, 146, 214, 0.09)");
+                    const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 1.8);
+                    halo.addColorStop(0, "rgba(232, 153, 156, 0.10)");
                     halo.addColorStop(1, "rgba(182, 146, 214, 0)");
                     ctx.fillStyle = halo;
                     ctx.beginPath();
-                    ctx.arc(mx, my, mr * 3.1, 0, Math.PI * 2);
+                    ctx.arc(mx, my, mr * 1.8, 0, Math.PI * 2);
                     ctx.fill();
 
                     const s = pearlMoonSprite.size;
@@ -3192,23 +3123,17 @@
                     ctx.fill();
                 });
 
-                // 8. Floating Champagne Gold Dust Motes
+                // 8. Crisp Pinpoint Drifting Gold Starlight Sparks
                 dust.forEach((d) => {
-                    d.x += (d.vx + Math.sin(now * 0.0012 + d.phase) * 0.18) * dt;
+                    d.x += (d.vx + Math.sin(now * 0.0012 + d.phase) * 0.14) * dt;
                     d.y += d.vy * dt;
                     if (d.y < -12) { d.y = h + 12; d.x = Math.random() * w; }
                     if (d.x < -10) d.x = w + 10;
                     if (d.x > w + 10) d.x = -10;
 
-                    if (d.r > 1.8) {
-                        ctx.beginPath();
-                        ctx.arc(d.x, d.y, d.r * 2.4, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(247, 226, 168, ${(d.a * 0.22).toFixed(3)})`;
-                        ctx.fill();
-                    }
                     ctx.beginPath();
                     ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 238, 186, ${d.a.toFixed(3)})`;
+                    ctx.fillStyle = `rgba(255, 240, 194, ${d.a.toFixed(3)})`;
                     ctx.fill();
                 });
 
