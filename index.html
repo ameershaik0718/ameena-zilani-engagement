@@ -2166,7 +2166,7 @@
         });
 
         /* =====================================================================
-           ROMANTIC PIANO & ACOUSTIC GUITAR DUET (D Major · 76 BPM · High Clarity)
+           RING CEREMONY & ENGAGEMENT CELEBRATION MUSIC (Piano, Acoustic Guitar & Chimes)
            ===================================================================== */
         const soundBtn = $("#sound-btn");
         const soundLabel = $("#sound-label");
@@ -2179,114 +2179,129 @@
         let customAudio = null;
         let barIndex = 0;
 
-        // 16-bar uplifting romantic engagement duet in D Major (Verse A + Strummed Chorus B)
+        // 16-bar "Ring Ceremony & Engagement Celebration" suite in D Major (~78 BPM)
+        // Part A (1-4): Graceful Arrival & Blessings | Part B (5-8): The Promise
+        // Part C (9-12): Ring Exchange Sparkle     | Part D (13-16): Joyful Celebration Finale
         const ROMANTIC_BARS = [
-            // --- PART A: Tender Piano & Fingerstyle Acoustic Guitar ---
+            // --- 1-4: Graceful Arrival & Blessings (Piano + Fingerstyle Acoustic Guitar) ---
             {
-                pad: [146.83, 220.00, 293.66, 369.99], // Dmaj7
+                pad: [146.83, 220.00, 293.66, 369.99], // Dmaj9
                 bass: [[0, 146.83, 2.2], [4, 220.00, 1.8]],
-                guitarArp: [146.83, 220.00, 293.66, 369.99, 440.00, 369.99, 293.66, 220.00],
-                pianoMel: [[0, 369.99, 1.5], [3, 440.00, 1.3], [5, 493.88, 1.1], [7, 440.00, 1.1]]
+                guitarArp: [146.83, 220.00, 293.66, 329.63, 369.99, 440.00, 369.99, 293.66],
+                pianoMel: [[0, 369.99, 1.4], [2, 440.00, 1.2], [4, 587.33, 1.8], [7, 554.37, 1.0]],
+                chime: [[0, 1174.66]] // D6 soft sparkle
             },
             {
-                pad: [138.59, 220.00, 277.18, 329.63], // A/C#
+                pad: [138.59, 220.00, 277.18, 329.63], // Aadd9/C#
                 bass: [[0, 138.59, 2.2], [4, 220.00, 1.8]],
                 guitarArp: [138.59, 220.00, 277.18, 329.63, 440.00, 329.63, 277.18, 220.00],
-                pianoMel: [[0, 329.63, 1.7], [3, 440.00, 1.3], [5, 554.37, 1.5]]
+                pianoMel: [[0, 493.88, 1.4], [3, 440.00, 1.3], [5, 329.63, 1.6]]
             },
             {
                 pad: [123.47, 185.00, 246.94, 293.66], // Bm7
                 bass: [[0, 123.47, 2.2], [4, 185.00, 1.8]],
-                guitarArp: [123.47, 185.00, 246.94, 293.66, 369.99, 293.66, 246.94, 185.00],
-                pianoMel: [[0, 587.33, 1.6], [3, 554.37, 1.1], [5, 493.88, 1.3], [7, 440.00, 1.1]]
+                guitarArp: [123.47, 185.00, 246.94, 293.66, 369.99, 440.00, 369.99, 293.66],
+                pianoMel: [[0, 369.99, 1.3], [2, 493.88, 1.3], [4, 554.37, 1.5], [6, 587.33, 1.4]]
             },
             {
-                pad: [98.00, 196.00, 246.94, 369.99], // Gmaj7 -> A
-                bass: [[0, 98.00, 2.2], [4, 196.00, 1.8]],
-                guitarArp: [98.00, 196.00, 246.94, 293.66, 369.99, 293.66, 246.94, 220.00],
-                pianoMel: [[0, 493.88, 1.9], [4, 440.00, 1.3], [6, 369.99, 1.4]]
+                pad: [98.00, 146.83, 196.00, 369.99], // Gmaj7 -> A
+                bass: [[0, 98.00, 2.2], [4, 110.00, 1.8]],
+                guitarArp: [98.00, 196.00, 246.94, 293.66, 369.99, 329.63, 277.18, 220.00],
+                guitarStrum: [[4, [110.00, 164.81, 220.00, 277.18, 329.63]]],
+                pianoMel: [[0, 493.88, 1.7], [4, 440.00, 1.4], [6, 369.99, 1.3]]
             },
+            // --- 5-8: The Promise (Rising Emotion) ---
             {
-                pad: [98.00, 146.83, 196.00, 293.66], // G
+                pad: [98.00, 146.83, 196.00, 246.94], // Gmaj9
                 bass: [[0, 98.00, 2.2], [4, 146.83, 1.8]],
-                guitarArp: [98.00, 146.83, 196.00, 246.94, 293.66, 392.00, 293.66, 246.94],
-                pianoMel: [[0, 392.00, 1.3], [2, 440.00, 1.3], [4, 493.88, 1.5], [6, 587.33, 1.5]]
+                guitarArp: [98.00, 146.83, 196.00, 246.94, 293.66, 369.99, 293.66, 246.94],
+                guitarStrum: [[0, [98.00, 146.83, 196.00, 246.94, 369.99]]],
+                pianoMel: [[0, 392.00, 1.2], [2, 440.00, 1.2], [4, 493.88, 1.5], [6, 587.33, 1.5]]
             },
             {
                 pad: [92.50, 146.83, 220.00, 369.99], // D/F#
                 bass: [[0, 92.50, 2.2], [4, 146.83, 1.8]],
-                guitarArp: [92.50, 146.83, 220.00, 293.66, 369.99, 293.66, 220.00, 146.83],
-                pianoMel: [[0, 440.00, 1.9], [4, 369.99, 1.4], [6, 293.66, 1.3]]
+                guitarArp: [92.50, 146.83, 220.00, 293.66, 369.99, 440.00, 369.99, 293.66],
+                pianoMel: [[0, 659.25, 1.6], [3, 587.33, 1.4], [5, 440.00, 1.5]]
             },
             {
-                pad: [82.41, 164.81, 246.94, 293.66], // Em7
+                pad: [82.41, 164.81, 246.94, 293.66], // Em9
                 bass: [[0, 82.41, 2.2], [4, 164.81, 1.8]],
-                guitarArp: [82.41, 164.81, 246.94, 293.66, 329.63, 392.00, 329.63, 246.94],
-                pianoMel: [[0, 329.63, 1.4], [2, 392.00, 1.3], [4, 493.88, 1.5], [6, 440.00, 1.3]]
+                guitarArp: [82.41, 164.81, 246.94, 293.66, 369.99, 392.00, 369.99, 293.66],
+                guitarStrum: [[0, [82.41, 164.81, 196.00, 246.94, 369.99]]],
+                pianoMel: [[0, 493.88, 1.3], [2, 587.33, 1.3], [4, 659.25, 1.5], [6, 587.33, 1.3]]
             },
             {
-                pad: [110.00, 164.81, 220.00, 277.18], // A7sus4 -> A7
+                pad: [110.00, 164.81, 220.00, 293.66], // A13sus4 -> A7 (Lead-in to Ring Exchange)
                 bass: [[0, 110.00, 2.4], [4, 164.81, 1.8]],
-                guitarArp: [110.00, 164.81, 220.00, 293.66, 329.63, 277.18, 220.00, 164.81],
-                guitarStrum: [[0, [110.00, 164.81, 220.00, 293.66, 329.63]]],
-                pianoMel: [[0, 440.00, 1.7], [3, 392.00, 1.1], [5, 329.63, 1.5]]
+                guitarArp: [110.00, 164.81, 220.00, 293.66, 329.63, 277.18, 329.63, 440.00],
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 293.66, 329.63]], [5, [110.00, 164.81, 220.00, 277.18, 329.63]]],
+                pianoMel: [[0, 554.37, 1.5], [3, 493.88, 1.1], [5, 440.00, 1.2], [7, 554.37, 1.0]],
+                chime: [[6, 880.00]]
             },
-            // --- PART B: Radiant Piano & Strummed Acoustic Guitar Chorus ---
+            // --- 9-12: The Ring Exchange (Ceremonial Shimmer, Strums & Soaring Melody) ---
             {
                 pad: [146.83, 220.00, 293.66, 369.99], // D
                 bass: [[0, 146.83, 2.4], [4, 220.00, 1.8]],
                 guitarArp: [146.83, 220.00, 293.66, 369.99, 440.00, 369.99, 293.66, 220.00],
-                guitarStrum: [[0, [146.83, 220.00, 293.66, 369.99]], [4, [146.83, 220.00, 293.66, 369.99]]],
-                pianoMel: [[0, 739.99, 1.6], [3, 659.25, 1.2], [5, 587.33, 1.4], [7, 440.00, 1.1]]
+                guitarStrum: [[0, [146.83, 220.00, 293.66, 369.99]], [3, [220.00, 293.66, 369.99]], [4, [146.83, 220.00, 293.66, 369.99]]],
+                pianoMel: [[0, 739.99, 1.6], [0, 587.33, 1.6], [3, 659.25, 1.2], [5, 587.33, 1.4], [7, 440.00, 1.1]],
+                chime: [[0, 1174.66], [4, 1479.98]] // D6 & F#6 ceremonial ring sparkle
             },
             {
                 pad: [110.00, 164.81, 220.00, 277.18], // A
                 bass: [[0, 110.00, 2.4], [4, 164.81, 1.8]],
                 guitarArp: [110.00, 220.00, 277.18, 329.63, 440.00, 329.63, 277.18, 220.00],
-                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]], [4, [110.00, 164.81, 220.00, 277.18]]],
-                pianoMel: [[0, 659.25, 1.8], [4, 554.37, 1.3], [6, 440.00, 1.4]]
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]], [4, [110.00, 164.81, 220.00, 277.18, 329.63]]],
+                pianoMel: [[0, 659.25, 1.7], [0, 440.00, 1.7], [4, 554.37, 1.3], [6, 440.00, 1.4]],
+                chime: [[0, 1318.51]]
             },
             {
                 pad: [123.47, 185.00, 246.94, 293.66], // Bm7
                 bass: [[0, 123.47, 2.4], [4, 185.00, 1.8]],
                 guitarArp: [123.47, 185.00, 246.94, 293.66, 369.99, 293.66, 246.94, 185.00],
-                guitarStrum: [[0, [123.47, 185.00, 246.94, 293.66, 369.99]], [4, [123.47, 185.00, 246.94, 293.66]]],
-                pianoMel: [[0, 587.33, 1.4], [2, 659.25, 1.2], [4, 739.99, 1.7], [7, 587.33, 1.1]]
+                guitarStrum: [[0, [123.47, 185.00, 246.94, 293.66, 369.99]], [3, [246.94, 293.66, 369.99]], [4, [123.47, 185.00, 246.94, 293.66]]],
+                pianoMel: [[0, 587.33, 1.4], [2, 659.25, 1.2], [4, 739.99, 1.7], [4, 493.88, 1.7], [7, 587.33, 1.1]],
+                chime: [[4, 1479.98]]
             },
             {
                 pad: [92.50, 138.59, 185.00, 277.18], // F#m7
                 bass: [[0, 92.50, 2.4], [4, 138.59, 1.8]],
                 guitarArp: [92.50, 185.00, 220.00, 277.18, 329.63, 277.18, 220.00, 185.00],
-                guitarStrum: [[0, [92.50, 138.59, 185.00, 220.00, 329.63]]],
-                pianoMel: [[0, 554.37, 1.8], [4, 440.00, 1.4], [6, 369.99, 1.4]]
+                guitarStrum: [[0, [92.50, 138.59, 185.00, 220.00, 329.63]], [4, [92.50, 185.00, 220.00, 277.18]]],
+                pianoMel: [[0, 554.37, 1.8], [0, 369.99, 1.8], [4, 440.00, 1.4], [6, 554.37, 1.3]]
             },
+            // --- 13-16: Joyful Celebration Finale & Warm Turnaround ---
             {
                 pad: [98.00, 146.83, 196.00, 246.94], // G
                 bass: [[0, 98.00, 2.4], [4, 146.83, 1.8]],
                 guitarArp: [98.00, 196.00, 246.94, 293.66, 392.00, 293.66, 246.94, 196.00],
-                guitarStrum: [[0, [98.00, 146.83, 196.00, 246.94, 392.00]], [4, [98.00, 146.83, 196.00, 246.94]]],
-                pianoMel: [[0, 493.88, 1.3], [2, 587.33, 1.3], [4, 783.99, 1.6], [7, 739.99, 1.1]]
+                guitarStrum: [[0, [98.00, 146.83, 196.00, 246.94, 392.00]], [3, [196.00, 246.94, 392.00]], [4, [98.00, 146.83, 196.00, 246.94]]],
+                pianoMel: [[0, 493.88, 1.3], [2, 587.33, 1.3], [4, 783.99, 1.6], [4, 493.88, 1.6], [7, 739.99, 1.1]],
+                chime: [[4, 1567.98]] // G6 celebration chime
             },
             {
                 pad: [92.50, 146.83, 220.00, 369.99], // D/F#
                 bass: [[0, 92.50, 2.4], [4, 146.83, 1.8]],
                 guitarArp: [92.50, 146.83, 220.00, 293.66, 369.99, 293.66, 220.00, 146.83],
-                guitarStrum: [[0, [92.50, 146.83, 220.00, 293.66, 369.99]]],
-                pianoMel: [[0, 659.25, 1.4], [3, 587.33, 1.5], [5, 440.00, 1.5]]
+                guitarStrum: [[0, [92.50, 146.83, 220.00, 293.66, 369.99]], [4, [146.83, 220.00, 293.66, 369.99]]],
+                pianoMel: [[0, 659.25, 1.4], [3, 587.33, 1.5], [5, 440.00, 1.5]],
+                chime: [[0, 1174.66]]
             },
             {
-                pad: [82.41, 164.81, 246.94, 293.66], // Em7
+                pad: [82.41, 164.81, 246.94, 293.66], // Em9
                 bass: [[0, 82.41, 2.4], [4, 164.81, 1.8]],
                 guitarArp: [82.41, 164.81, 246.94, 293.66, 329.63, 392.00, 329.63, 246.94],
-                guitarStrum: [[0, [82.41, 164.81, 196.00, 246.94, 293.66]]],
+                guitarStrum: [[0, [82.41, 164.81, 196.00, 246.94, 293.66]], [4, [82.41, 164.81, 246.94, 329.63]]],
                 pianoMel: [[0, 392.00, 1.3], [2, 493.88, 1.3], [4, 659.25, 1.5], [6, 587.33, 1.3]]
             },
             {
-                pad: [110.00, 164.81, 220.00, 277.18], // A7 turnaround
-                bass: [[0, 110.00, 2.6], [4, 164.81, 1.8]],
-                guitarArp: [110.00, 164.81, 220.00, 277.18, 329.63, 277.18, 220.00, 164.81],
-                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]]],
-                pianoMel: [[0, 554.37, 1.7], [3, 493.88, 1.1], [5, 440.00, 1.7]]
+                pad: [110.00, 164.81, 220.00, 277.18], // A7 -> Dmaj9 joyful resolve
+                bass: [[0, 110.00, 2.4], [4, 164.81, 1.8]],
+                guitarArp: [110.00, 164.81, 220.00, 277.18, 329.63, 277.18, 293.66, 369.99],
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]], [6, [146.83, 220.00, 293.66, 369.99]]],
+                pianoMel: [[0, 554.37, 1.5], [3, 493.88, 1.1], [5, 440.00, 1.2], [7, 587.33, 1.5]],
+                chime: [[7, 1174.66]]
             }
         ];
 
@@ -2309,19 +2324,19 @@
 
                 const clarityFilter = audioCtx.createBiquadFilter();
                 clarityFilter.type = "lowpass";
-                clarityFilter.frequency.value = 5200;
+                clarityFilter.frequency.value = 5600;
                 clarityFilter.Q.value = 0.55;
 
-                // Warm acoustic hall reverb
+                // Celebratory hall reverb
                 const delayA = audioCtx.createDelay(1.0);
-                delayA.delayTime.value = 0.28;
+                delayA.delayTime.value = 0.27;
                 const delayB = audioCtx.createDelay(1.0);
-                delayB.delayTime.value = 0.43;
+                delayB.delayTime.value = 0.42;
                 const wetFilter = audioCtx.createBiquadFilter();
                 wetFilter.type = "lowpass";
-                wetFilter.frequency.value = 1900;
+                wetFilter.frequency.value = 2100;
                 const feedback = audioCtx.createGain();
-                feedback.gain.value = 0.24;
+                feedback.gain.value = 0.25;
                 const wetGain = audioCtx.createGain();
                 wetGain.gain.value = 0.30;
 
@@ -2349,6 +2364,35 @@
             }
             if (audioCtx.state === "suspended") audioCtx.resume();
             return true;
+        }
+
+        function triggerCeremonyChime(freq, when, vol) {
+            if (!audioCtx || !masterBus) return;
+            const bell1 = audioCtx.createOscillator();
+            const bell2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            bell1.type = "sine";
+            bell1.frequency.setValueAtTime(freq, when);
+            bell2.type = "sine";
+            bell2.frequency.setValueAtTime(freq * 2, when);
+
+            const overtoneGain = audioCtx.createGain();
+            overtoneGain.gain.value = 0.28;
+
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.linearRampToValueAtTime(vol, when + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + 1.55);
+
+            bell1.connect(gain);
+            bell2.connect(overtoneGain);
+            overtoneGain.connect(gain);
+            gain.connect(masterBus.input);
+
+            bell1.start(when);
+            bell2.start(when);
+            bell1.stop(when + 1.65);
+            bell2.stop(when + 1.65);
         }
 
         function triggerPiano(freq, when, duration, vol) {
@@ -2475,12 +2519,12 @@
             if (!audioCtx || !masterBus) return;
             const padFilter = audioCtx.createBiquadFilter();
             padFilter.type = "lowpass";
-            padFilter.frequency.value = 920;
+            padFilter.frequency.value = 960;
 
             const padGain = audioCtx.createGain();
             padGain.gain.setValueAtTime(0.0001, when);
-            padGain.gain.linearRampToValueAtTime(0.065, when + 0.9);
-            padGain.gain.setValueAtTime(0.058, when + duration - 0.9);
+            padGain.gain.linearRampToValueAtTime(0.065, when + 0.85);
+            padGain.gain.setValueAtTime(0.058, when + duration - 0.85);
             padGain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.35);
 
             padFilter.connect(padGain);
@@ -2497,9 +2541,20 @@
             });
         }
 
+        function triggerCeremonyFanfareRoll() {
+            if (!audioCtx || !masterBus) return;
+            const now = audioCtx.currentTime + 0.03;
+            const rollNotes = [146.83, 220.00, 293.66, 369.99, 440.00, 587.33, 739.99];
+            rollNotes.forEach((f, idx) => {
+                triggerPiano(f, now + idx * 0.048, 1.3, 0.13);
+                if (idx < 5) triggerAcousticGuitar(f, now + idx * 0.048, 1.25, 0.10);
+            });
+            triggerCeremonyChime(1174.66, now + 0.28, 0.10);
+        }
+
         function scheduleRomanticBar() {
             if (!isPlaying || !audioCtx || !masterBus) return;
-            const stepSec = 0.395; // 76 BPM joyful romantic flow (~3.16s per bar)
+            const stepSec = 0.384; // ~78 BPM joyful Ring Ceremony & Engagement flow (~3.07s per bar)
             const bar = ROMANTIC_BARS[barIndex % ROMANTIC_BARS.length];
             const startAt = audioCtx.currentTime + 0.05;
             const barDur = bar.guitarArp.length * stepSec;
@@ -2514,13 +2569,13 @@
 
             // Acoustic Guitar fingerpicking arpeggio
             bar.guitarArp.forEach((freq, idx) => {
-                triggerAcousticGuitar(freq, startAt + idx * stepSec, 1.55, 0.16);
+                triggerAcousticGuitar(freq, startAt + idx * stepSec, 1.5, 0.16);
             });
 
-            // Acoustic Guitar warm chord strums (chorus & turnaround)
+            // Acoustic Guitar celebratory chord strums
             if (bar.guitarStrum) {
                 bar.guitarStrum.forEach(([step, chord]) => {
-                    triggerGuitarStrum(chord, startAt + step * stepSec, 1.9, 0.09);
+                    triggerGuitarStrum(chord, startAt + step * stepSec, 1.85, 0.09);
                 });
             }
 
@@ -2528,6 +2583,13 @@
             bar.pianoMel.forEach(([step, freq, len]) => {
                 triggerPiano(freq, startAt + step * stepSec, len * 1.25, 0.24);
             });
+
+            // Delicate ring-ceremony chime accents
+            if (bar.chime) {
+                bar.chime.forEach(([step, freq]) => {
+                    triggerCeremonyChime(freq, startAt + step * stepSec, 0.09);
+                });
+            }
 
             barIndex += 1;
             musicLoopTimer = setTimeout(scheduleRomanticBar, barDur * 1000 - 40);
@@ -2561,10 +2623,15 @@
             const now = audioCtx.currentTime;
             masterBus.master.gain.cancelScheduledValues(now);
             masterBus.master.gain.setValueAtTime(Math.max(0.0001, masterBus.master.gain.value), now);
-            masterBus.master.gain.linearRampToValueAtTime(0.95, now + 0.75);
+            masterBus.master.gain.linearRampToValueAtTime(0.95, now + 0.65);
 
             clearTimeout(musicLoopTimer);
-            scheduleRomanticBar();
+            if (barIndex === 0) {
+                triggerCeremonyFanfareRoll();
+                musicLoopTimer = setTimeout(scheduleRomanticBar, 380);
+            } else {
+                scheduleRomanticBar();
+            }
         }
 
         function stopMusic() {
