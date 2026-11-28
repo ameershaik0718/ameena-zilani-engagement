@@ -1602,7 +1602,7 @@
             </svg>
             <span>Envelope</span>
         </button>
-        <button type="button" class="pill-btn" id="sound-btn" aria-pressed="false" title="Play soft romantic music">
+        <button type="button" class="pill-btn" id="sound-btn" aria-pressed="false" title="Play romantic piano &amp; guitar music">
             <span class="sound-bars" aria-hidden="true"><span></span><span></span><span></span></span>
             <span id="sound-label">Music</span>
         </button>
@@ -2166,59 +2166,127 @@
         });
 
         /* =====================================================================
-           SILENT & ROMANTIC BACKGROUND MUSIC (Felt Piano, Harp & Warm Pad)
+           ROMANTIC PIANO & ACOUSTIC GUITAR DUET (D Major · 76 BPM · High Clarity)
            ===================================================================== */
         const soundBtn = $("#sound-btn");
         const soundLabel = $("#sound-label");
         let audioCtx = null;
         let masterBus = null;
+        let guitarPluckBuffer = null;
         let musicLoopTimer = null;
         let isPlaying = false;
         let userMutedMusic = false;
         let customAudio = null;
         let barIndex = 0;
 
-        // 8-bar romantic ballad progression in F Major (approx. 66 BPM, tender & whisper-soft)
+        // 16-bar uplifting romantic engagement duet in D Major (Verse A + Strummed Chorus B)
         const ROMANTIC_BARS = [
+            // --- PART A: Tender Piano & Fingerstyle Acoustic Guitar ---
             {
-                pad: [174.61, 220.00, 261.63, 329.63], // Fmaj7
-                arp: [174.61, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63],
-                mel: [[0, 440.00, 1.8], [3, 523.25, 1.4], [5, 440.00, 1.2], [7, 392.00, 1.2]]
+                pad: [146.83, 220.00, 293.66, 369.99], // Dmaj7
+                bass: [[0, 146.83, 2.2], [4, 220.00, 1.8]],
+                guitarArp: [146.83, 220.00, 293.66, 369.99, 440.00, 369.99, 293.66, 220.00],
+                pianoMel: [[0, 369.99, 1.5], [3, 440.00, 1.3], [5, 493.88, 1.1], [7, 440.00, 1.1]]
             },
             {
-                pad: [164.81, 196.00, 261.63, 329.63], // C/E
-                arp: [164.81, 261.63, 329.63, 392.00, 329.63, 261.63, 329.63, 392.00],
-                mel: [[0, 392.00, 1.9], [3, 440.00, 1.3], [5, 392.00, 1.2], [7, 329.63, 1.4]]
+                pad: [138.59, 220.00, 277.18, 329.63], // A/C#
+                bass: [[0, 138.59, 2.2], [4, 220.00, 1.8]],
+                guitarArp: [138.59, 220.00, 277.18, 329.63, 440.00, 329.63, 277.18, 220.00],
+                pianoMel: [[0, 329.63, 1.7], [3, 440.00, 1.3], [5, 554.37, 1.5]]
             },
             {
-                pad: [146.83, 220.00, 261.63, 329.63], // Dm9
-                arp: [146.83, 220.00, 261.63, 329.63, 349.23, 329.63, 261.63, 220.00],
-                mel: [[0, 349.23, 1.3], [2, 392.00, 1.3], [4, 440.00, 2.0], [7, 523.25, 1.3]]
+                pad: [123.47, 185.00, 246.94, 293.66], // Bm7
+                bass: [[0, 123.47, 2.2], [4, 185.00, 1.8]],
+                guitarArp: [123.47, 185.00, 246.94, 293.66, 369.99, 293.66, 246.94, 185.00],
+                pianoMel: [[0, 587.33, 1.6], [3, 554.37, 1.1], [5, 493.88, 1.3], [7, 440.00, 1.1]]
             },
             {
-                pad: [116.54, 174.61, 220.00, 293.66], // Bbmaj7
-                arp: [116.54, 174.61, 220.00, 293.66, 349.23, 293.66, 220.00, 174.61],
-                mel: [[0, 587.33, 1.6], [2, 523.25, 1.4], [4, 440.00, 1.6], [6, 392.00, 1.5]]
+                pad: [98.00, 196.00, 246.94, 369.99], // Gmaj7 -> A
+                bass: [[0, 98.00, 2.2], [4, 196.00, 1.8]],
+                guitarArp: [98.00, 196.00, 246.94, 293.66, 369.99, 293.66, 246.94, 220.00],
+                pianoMel: [[0, 493.88, 1.9], [4, 440.00, 1.3], [6, 369.99, 1.4]]
             },
             {
-                pad: [174.61, 220.00, 261.63, 329.63], // Fmaj7
-                arp: [174.61, 261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 261.63],
-                mel: [[0, 523.25, 1.9], [3, 587.33, 1.4], [5, 523.25, 1.3], [7, 440.00, 1.4]]
+                pad: [98.00, 146.83, 196.00, 293.66], // G
+                bass: [[0, 98.00, 2.2], [4, 146.83, 1.8]],
+                guitarArp: [98.00, 146.83, 196.00, 246.94, 293.66, 392.00, 293.66, 246.94],
+                pianoMel: [[0, 392.00, 1.3], [2, 440.00, 1.3], [4, 493.88, 1.5], [6, 587.33, 1.5]]
             },
             {
-                pad: [110.00, 164.81, 196.00, 261.63], // Am7
-                arp: [110.00, 196.00, 261.63, 329.63, 392.00, 329.63, 261.63, 196.00],
-                mel: [[0, 659.25, 1.8], [3, 523.25, 1.3], [5, 493.88, 1.3], [7, 440.00, 1.4]]
+                pad: [92.50, 146.83, 220.00, 369.99], // D/F#
+                bass: [[0, 92.50, 2.2], [4, 146.83, 1.8]],
+                guitarArp: [92.50, 146.83, 220.00, 293.66, 369.99, 293.66, 220.00, 146.83],
+                pianoMel: [[0, 440.00, 1.9], [4, 369.99, 1.4], [6, 293.66, 1.3]]
             },
             {
-                pad: [98.00, 146.83, 174.61, 220.00], // Gm9
-                arp: [98.00, 174.61, 220.00, 293.66, 349.23, 293.66, 220.00, 174.61],
-                mel: [[0, 392.00, 1.4], [2, 440.00, 1.4], [4, 466.16, 1.8], [7, 440.00, 1.3]]
+                pad: [82.41, 164.81, 246.94, 293.66], // Em7
+                bass: [[0, 82.41, 2.2], [4, 164.81, 1.8]],
+                guitarArp: [82.41, 164.81, 246.94, 293.66, 329.63, 392.00, 329.63, 246.94],
+                pianoMel: [[0, 329.63, 1.4], [2, 392.00, 1.3], [4, 493.88, 1.5], [6, 440.00, 1.3]]
             },
             {
-                pad: [130.81, 196.00, 233.08, 329.63], // C9sus4 -> C
-                arp: [130.81, 196.00, 261.63, 293.66, 329.63, 293.66, 261.63, 196.00],
-                mel: [[0, 392.00, 2.2], [4, 329.63, 1.6], [6, 349.23, 1.8]]
+                pad: [110.00, 164.81, 220.00, 277.18], // A7sus4 -> A7
+                bass: [[0, 110.00, 2.4], [4, 164.81, 1.8]],
+                guitarArp: [110.00, 164.81, 220.00, 293.66, 329.63, 277.18, 220.00, 164.81],
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 293.66, 329.63]]],
+                pianoMel: [[0, 440.00, 1.7], [3, 392.00, 1.1], [5, 329.63, 1.5]]
+            },
+            // --- PART B: Radiant Piano & Strummed Acoustic Guitar Chorus ---
+            {
+                pad: [146.83, 220.00, 293.66, 369.99], // D
+                bass: [[0, 146.83, 2.4], [4, 220.00, 1.8]],
+                guitarArp: [146.83, 220.00, 293.66, 369.99, 440.00, 369.99, 293.66, 220.00],
+                guitarStrum: [[0, [146.83, 220.00, 293.66, 369.99]], [4, [146.83, 220.00, 293.66, 369.99]]],
+                pianoMel: [[0, 739.99, 1.6], [3, 659.25, 1.2], [5, 587.33, 1.4], [7, 440.00, 1.1]]
+            },
+            {
+                pad: [110.00, 164.81, 220.00, 277.18], // A
+                bass: [[0, 110.00, 2.4], [4, 164.81, 1.8]],
+                guitarArp: [110.00, 220.00, 277.18, 329.63, 440.00, 329.63, 277.18, 220.00],
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]], [4, [110.00, 164.81, 220.00, 277.18]]],
+                pianoMel: [[0, 659.25, 1.8], [4, 554.37, 1.3], [6, 440.00, 1.4]]
+            },
+            {
+                pad: [123.47, 185.00, 246.94, 293.66], // Bm7
+                bass: [[0, 123.47, 2.4], [4, 185.00, 1.8]],
+                guitarArp: [123.47, 185.00, 246.94, 293.66, 369.99, 293.66, 246.94, 185.00],
+                guitarStrum: [[0, [123.47, 185.00, 246.94, 293.66, 369.99]], [4, [123.47, 185.00, 246.94, 293.66]]],
+                pianoMel: [[0, 587.33, 1.4], [2, 659.25, 1.2], [4, 739.99, 1.7], [7, 587.33, 1.1]]
+            },
+            {
+                pad: [92.50, 138.59, 185.00, 277.18], // F#m7
+                bass: [[0, 92.50, 2.4], [4, 138.59, 1.8]],
+                guitarArp: [92.50, 185.00, 220.00, 277.18, 329.63, 277.18, 220.00, 185.00],
+                guitarStrum: [[0, [92.50, 138.59, 185.00, 220.00, 329.63]]],
+                pianoMel: [[0, 554.37, 1.8], [4, 440.00, 1.4], [6, 369.99, 1.4]]
+            },
+            {
+                pad: [98.00, 146.83, 196.00, 246.94], // G
+                bass: [[0, 98.00, 2.4], [4, 146.83, 1.8]],
+                guitarArp: [98.00, 196.00, 246.94, 293.66, 392.00, 293.66, 246.94, 196.00],
+                guitarStrum: [[0, [98.00, 146.83, 196.00, 246.94, 392.00]], [4, [98.00, 146.83, 196.00, 246.94]]],
+                pianoMel: [[0, 493.88, 1.3], [2, 587.33, 1.3], [4, 783.99, 1.6], [7, 739.99, 1.1]]
+            },
+            {
+                pad: [92.50, 146.83, 220.00, 369.99], // D/F#
+                bass: [[0, 92.50, 2.4], [4, 146.83, 1.8]],
+                guitarArp: [92.50, 146.83, 220.00, 293.66, 369.99, 293.66, 220.00, 146.83],
+                guitarStrum: [[0, [92.50, 146.83, 220.00, 293.66, 369.99]]],
+                pianoMel: [[0, 659.25, 1.4], [3, 587.33, 1.5], [5, 440.00, 1.5]]
+            },
+            {
+                pad: [82.41, 164.81, 246.94, 293.66], // Em7
+                bass: [[0, 82.41, 2.4], [4, 164.81, 1.8]],
+                guitarArp: [82.41, 164.81, 246.94, 293.66, 329.63, 392.00, 329.63, 246.94],
+                guitarStrum: [[0, [82.41, 164.81, 196.00, 246.94, 293.66]]],
+                pianoMel: [[0, 392.00, 1.3], [2, 493.88, 1.3], [4, 659.25, 1.5], [6, 587.33, 1.3]]
+            },
+            {
+                pad: [110.00, 164.81, 220.00, 277.18], // A7 turnaround
+                bass: [[0, 110.00, 2.6], [4, 164.81, 1.8]],
+                guitarArp: [110.00, 164.81, 220.00, 277.18, 329.63, 277.18, 220.00, 164.81],
+                guitarStrum: [[0, [110.00, 164.81, 220.00, 277.18, 329.63]]],
+                pianoMel: [[0, 554.37, 1.7], [3, 493.88, 1.1], [5, 440.00, 1.7]]
             }
         ];
 
@@ -2231,44 +2299,63 @@
                 const master = audioCtx.createGain();
                 master.gain.value = 0.0001;
 
-                const warmthFilter = audioCtx.createBiquadFilter();
-                warmthFilter.type = "lowpass";
-                warmthFilter.frequency.value = 2100;
-                warmthFilter.Q.value = 0.7;
+                // Loudness & anti-clipping compressor for crisp mobile speaker output
+                const compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.value = -14;
+                compressor.knee.value = 12;
+                compressor.ratio.value = 4;
+                compressor.attack.value = 0.004;
+                compressor.release.value = 0.2;
 
-                // Dreamy moonlit hall delay reverb
+                const clarityFilter = audioCtx.createBiquadFilter();
+                clarityFilter.type = "lowpass";
+                clarityFilter.frequency.value = 5200;
+                clarityFilter.Q.value = 0.55;
+
+                // Warm acoustic hall reverb
                 const delayA = audioCtx.createDelay(1.0);
-                delayA.delayTime.value = 0.34;
+                delayA.delayTime.value = 0.28;
                 const delayB = audioCtx.createDelay(1.0);
-                delayB.delayTime.value = 0.51;
+                delayB.delayTime.value = 0.43;
                 const wetFilter = audioCtx.createBiquadFilter();
                 wetFilter.type = "lowpass";
-                wetFilter.frequency.value = 1250;
+                wetFilter.frequency.value = 1900;
                 const feedback = audioCtx.createGain();
-                feedback.gain.value = 0.28;
+                feedback.gain.value = 0.24;
                 const wetGain = audioCtx.createGain();
-                wetGain.gain.value = 0.34;
+                wetGain.gain.value = 0.30;
 
-                warmthFilter.connect(master);
-                warmthFilter.connect(delayA);
+                clarityFilter.connect(compressor);
+                clarityFilter.connect(delayA);
                 delayA.connect(delayB);
                 delayB.connect(wetFilter);
                 wetFilter.connect(feedback);
                 feedback.connect(delayA);
                 wetFilter.connect(wetGain);
-                wetGain.connect(master);
+                wetGain.connect(compressor);
 
+                compressor.connect(master);
                 master.connect(audioCtx.destination);
-                masterBus = { master, input: warmthFilter };
+
+                // Short noise burst buffer for acoustic guitar string pluck transient
+                const noiseLen = Math.floor(audioCtx.sampleRate * 0.025);
+                guitarPluckBuffer = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+                const data = guitarPluckBuffer.getChannelData(0);
+                for (let i = 0; i < noiseLen; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+                }
+
+                masterBus = { master, input: clarityFilter };
             }
             if (audioCtx.state === "suspended") audioCtx.resume();
             return true;
         }
 
-        function triggerFeltPiano(freq, when, duration, vol) {
+        function triggerPiano(freq, when, duration, vol) {
             if (!audioCtx || !masterBus) return;
             const osc1 = audioCtx.createOscillator();
             const osc2 = audioCtx.createOscillator();
+            const osc3 = audioCtx.createOscillator();
             const toneFilter = audioCtx.createBiquadFilter();
             const gain = audioCtx.createGain();
 
@@ -2276,40 +2363,124 @@
             osc1.frequency.setValueAtTime(freq, when);
             osc2.type = "sine";
             osc2.frequency.setValueAtTime(freq * 2, when);
+            osc3.type = "triangle";
+            osc3.frequency.setValueAtTime(freq * 3, when);
 
             const osc2Gain = audioCtx.createGain();
-            osc2Gain.gain.value = 0.16;
+            osc2Gain.gain.value = 0.26;
+            const osc3Gain = audioCtx.createGain();
+            osc3Gain.gain.value = 0.09;
 
+            // Piano hammer brightness transient decaying into warm sustain
             toneFilter.type = "lowpass";
-            toneFilter.frequency.setValueAtTime(1600, when);
-            toneFilter.frequency.exponentialRampToValueAtTime(520, when + duration);
+            toneFilter.frequency.setValueAtTime(Math.min(4800, freq * 7), when);
+            toneFilter.frequency.exponentialRampToValueAtTime(Math.max(680, freq * 2.2), when + Math.min(duration, 1.4));
 
             gain.gain.setValueAtTime(0.0001, when);
-            gain.gain.linearRampToValueAtTime(vol, when + 0.032);
+            gain.gain.linearRampToValueAtTime(vol, when + 0.012);
+            gain.gain.exponentialRampToValueAtTime(vol * 0.42, when + 0.22);
             gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
 
             osc1.connect(toneFilter);
             osc2.connect(osc2Gain);
             osc2Gain.connect(toneFilter);
+            osc3.connect(osc3Gain);
+            osc3Gain.connect(toneFilter);
             toneFilter.connect(gain);
             gain.connect(masterBus.input);
 
             osc1.start(when);
             osc2.start(when);
+            osc3.start(when);
             osc1.stop(when + duration + 0.08);
             osc2.stop(when + duration + 0.08);
+            osc3.stop(when + duration + 0.08);
+        }
+
+        function triggerAcousticGuitar(freq, when, duration, vol) {
+            if (!audioCtx || !masterBus) return;
+            const strMain = audioCtx.createOscillator();
+            const strBody = audioCtx.createOscillator();
+            const pluckFilter = audioCtx.createBiquadFilter();
+            const bodyPeak = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+
+            // Rich harmonic string oscillators
+            strMain.type = "sawtooth";
+            strMain.frequency.setValueAtTime(freq, when);
+            strBody.type = "triangle";
+            strBody.frequency.setValueAtTime(freq, when);
+            strBody.detune.setValueAtTime(3.5, when);
+
+            const mainMix = audioCtx.createGain();
+            mainMix.gain.value = 0.42;
+            const bodyMix = audioCtx.createGain();
+            bodyMix.gain.value = 0.72;
+
+            // Acoustic wooden body resonance around 210 Hz
+            bodyPeak.type = "peaking";
+            bodyPeak.frequency.value = 210;
+            bodyPeak.Q.value = 1.4;
+            bodyPeak.gain.value = 3.5;
+
+            // String pluck filter sweep (bright attack -> woody decay)
+            pluckFilter.type = "lowpass";
+            pluckFilter.Q.value = 1.2;
+            pluckFilter.frequency.setValueAtTime(Math.min(4400, freq * 8), when);
+            pluckFilter.frequency.exponentialRampToValueAtTime(Math.max(460, freq * 1.9), when + 0.34);
+
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.linearRampToValueAtTime(vol, when + 0.006);
+            gain.gain.exponentialRampToValueAtTime(vol * 0.36, when + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+
+            // Subtle finger/pick transient noise
+            if (guitarPluckBuffer) {
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = guitarPluckBuffer;
+                const noiseFilter = audioCtx.createBiquadFilter();
+                noiseFilter.type = "bandpass";
+                noiseFilter.frequency.value = Math.min(3400, freq * 4.5);
+                noiseFilter.Q.value = 1.6;
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(vol * 0.45, when);
+                noiseGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.022);
+                noise.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(masterBus.input);
+                noise.start(when);
+            }
+
+            strMain.connect(mainMix);
+            strBody.connect(bodyMix);
+            mainMix.connect(pluckFilter);
+            bodyMix.connect(pluckFilter);
+            pluckFilter.connect(bodyPeak);
+            bodyPeak.connect(gain);
+            gain.connect(masterBus.input);
+
+            strMain.start(when);
+            strBody.start(when);
+            strMain.stop(when + duration + 0.06);
+            strBody.stop(when + duration + 0.06);
+        }
+
+        function triggerGuitarStrum(notes, when, duration, volPerString) {
+            notes.forEach((freq, idx) => {
+                triggerAcousticGuitar(freq, when + idx * 0.022, duration, volPerString);
+            });
         }
 
         function triggerWarmPad(freqs, when, duration) {
             if (!audioCtx || !masterBus) return;
             const padFilter = audioCtx.createBiquadFilter();
             padFilter.type = "lowpass";
-            padFilter.frequency.value = 780;
+            padFilter.frequency.value = 920;
 
             const padGain = audioCtx.createGain();
             padGain.gain.setValueAtTime(0.0001, when);
-            padGain.gain.linearRampToValueAtTime(0.026, when + 1.15);
-            padGain.gain.setValueAtTime(0.024, when + duration - 1.1);
+            padGain.gain.linearRampToValueAtTime(0.065, when + 0.9);
+            padGain.gain.setValueAtTime(0.058, when + duration - 0.9);
             padGain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.35);
 
             padFilter.connect(padGain);
@@ -2328,22 +2499,34 @@
 
         function scheduleRomanticBar() {
             if (!isPlaying || !audioCtx || !masterBus) return;
-            const stepSec = 0.46; // gentle, unhurried romantic pulse (~3.68s per bar)
+            const stepSec = 0.395; // 76 BPM joyful romantic flow (~3.16s per bar)
             const bar = ROMANTIC_BARS[barIndex % ROMANTIC_BARS.length];
             const startAt = audioCtx.currentTime + 0.05;
-            const barDur = bar.arp.length * stepSec;
+            const barDur = bar.guitarArp.length * stepSec;
 
-            // Warm sustained string pad chord
+            // Soft sustained string pad underneath
             triggerWarmPad(bar.pad, startAt, barDur);
 
-            // Soft harp arpeggio accompaniment
-            bar.arp.forEach((freq, idx) => {
-                triggerFeltPiano(freq, startAt + idx * stepSec, 1.9, 0.028);
+            // Warm Piano left-hand bass foundation
+            bar.bass.forEach(([step, freq, len]) => {
+                triggerPiano(freq, startAt + step * stepSec, len * 1.15, 0.15);
             });
 
-            // Expressive romantic felt-piano melody
-            bar.mel.forEach(([step, freq, len]) => {
-                triggerFeltPiano(freq, startAt + step * stepSec, len * 1.4, 0.062);
+            // Acoustic Guitar fingerpicking arpeggio
+            bar.guitarArp.forEach((freq, idx) => {
+                triggerAcousticGuitar(freq, startAt + idx * stepSec, 1.55, 0.16);
+            });
+
+            // Acoustic Guitar warm chord strums (chorus & turnaround)
+            if (bar.guitarStrum) {
+                bar.guitarStrum.forEach(([step, chord]) => {
+                    triggerGuitarStrum(chord, startAt + step * stepSec, 1.9, 0.09);
+                });
+            }
+
+            // Expressive Grand Piano lead melody
+            bar.pianoMel.forEach(([step, freq, len]) => {
+                triggerPiano(freq, startAt + step * stepSec, len * 1.25, 0.24);
             });
 
             barIndex += 1;
@@ -2358,7 +2541,7 @@
                 if (!customAudio) {
                     customAudio = new Audio(INVITATION.musicUrl);
                     customAudio.loop = true;
-                    customAudio.volume = 0.28;
+                    customAudio.volume = 0.85;
                 }
                 customAudio.play().then(() => {
                     isPlaying = true;
@@ -2378,7 +2561,7 @@
             const now = audioCtx.currentTime;
             masterBus.master.gain.cancelScheduledValues(now);
             masterBus.master.gain.setValueAtTime(Math.max(0.0001, masterBus.master.gain.value), now);
-            masterBus.master.gain.linearRampToValueAtTime(0.45, now + 1.1);
+            masterBus.master.gain.linearRampToValueAtTime(0.95, now + 0.75);
 
             clearTimeout(musicLoopTimer);
             scheduleRomanticBar();
